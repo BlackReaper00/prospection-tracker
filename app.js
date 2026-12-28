@@ -451,6 +451,10 @@ $('statusFilters').addEventListener('click', (e) => {
 });
 
 $('searchInput').addEventListener('input', (e) => {
+  if (e.target.hasAttribute('readonly')) {
+    e.target.value = '';
+    return;
+  }
   state.search = e.target.value;
   renderCards();
 });
@@ -633,6 +637,8 @@ document.querySelectorAll('.modal-backdrop').forEach((bg) => {
 });
 
 // ===== INIT =====
+$('searchInput').value = '';
+state.search = '';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

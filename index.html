@@ -76,7 +76,7 @@
     <section class="toolbar">
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
-        <input type="search" id="searchInput" placeholder="Rechercher une entreprise, pôle, ville, email...">
+        <input type="search" id="searchInput" name="prospection_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Rechercher une entreprise, pôle, ville, email...">
       </div>
       <button class="btn-primary" id="btnAddTarget">+ Ajouter</button>
     </section>
@@ -312,9 +312,9 @@
       <div class="modal-body">
         <p class="hint">Ces paramètres restent stockés <b>uniquement sur ton appareil</b> (<code>localStorage</code>), jamais sur GitHub.</p>
         <label class="field-label">URL Web App Google Apps Script</label>
-        <input type="url" id="cfgApiUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec">
+        <input type="url" id="cfgApiUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
         <label class="field-label">Code secret (API_TOKEN)</label>
-        <input type="password" id="cfgApiToken" class="input" placeholder="Ton code secret..." autocomplete="off">
+        <input type="password" id="cfgApiToken" class="input" placeholder="Ton code secret..." autocomplete="new-password">
       </div>
       <div class="modal-foot">
         <button class="btn-secondary" data-close="settingsModal">Fermer</button>
