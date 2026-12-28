@@ -5,7 +5,7 @@ const STORAGE = {
 };
 
 // URL par défaut du backend Apps Script (le code secret API_TOKEN reste strictement en localStorage)
-const DEFAULT_API_URL = '';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyQ-WcuCae3cyhK-i66c5fQoiAk4biR0Jfu2-iWB5YT3SxcAtF4y_X-nuIvVKQNurjU/exec';
 
 const STATUSES = ['À contacter', 'Envoyé', 'Relancé', 'Répondu', 'Entretien', 'Inscrit', 'Refus / Clos'];
 
