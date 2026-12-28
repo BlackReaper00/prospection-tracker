@@ -1,0 +1,15 @@
+{
+  "name": "Prospection 2027 — Cockpit IT & Alternance",
+  "short_name": "Prospection 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

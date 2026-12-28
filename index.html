@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Prospection 2027">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <title>Prospection 2027 — Intérim IT & Alternance</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="Logo" class="brand-logo">
+        <div>
+          <h1>Prospection 2027</h1>
+          <div class="brand-sub" id="senderBadge">Non connecté — configure l'API ⚙️</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnCheckReplies" title="Vérifier les réponses Gmail">📬 <span>Réponses</span></button>
+        <button class="icon-btn" id="btnRefresh" title="Actualiser depuis Google Sheets">🔄</button>
+        <button class="icon-btn" id="btnTemplates" title="Modèles de mails & CV">✉️ <span>Modèles</span></button>
+        <button class="icon-btn" id="btnSettings" title="Configuration API">⚙️</button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-tab active" data-tab="interim" id="tabInterim">
+        ⚡ Intérim IT & Tertiaire <span class="tab-count" id="countInterim">0</span>
+      </button>
+      <button class="mode-tab" data-tab="alternance" id="tabAlternance">
+        🎯 Alternance Sept. 2027 <span class="tab-count" id="countAlternance">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau d'état / quota -->
+    <div class="meta-strip">
+      <div class="meta-pill" id="cvBadge">📎 CV actif : —</div>
+      <div class="meta-pill" id="quotaBadge">📤 Quota jour : 0 / 15</div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <button class="kpi-card kpi-blue" data-quick-filter="À contacter">
+        <span class="kpi-label">À contacter</span>
+        <strong class="kpi-val" id="kpiTodo">0</strong>
+      </button>
+      <button class="kpi-card kpi-amber" data-quick-filter="__RELANCE_DUE__">
+        <span class="kpi-label">Relances J+4</span>
+        <strong class="kpi-val" id="kpiRelance">0</strong>
+      </button>
+      <button class="kpi-card kpi-slate" data-quick-filter="Envoyé">
+        <span class="kpi-label">En attente</span>
+        <strong class="kpi-val" id="kpiSent">0</strong>
+      </button>
+      <button class="kpi-card kpi-emerald" data-quick-filter="__POSITIVE__">
+        <span class="kpi-label">Réponses / Entretiens</span>
+        <strong class="kpi-val" id="kpiPositive">0</strong>
+      </button>
+    </section>
+
+    <!-- Barre de recherche & actions -->
+    <section class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="Rechercher une entreprise, pôle, ville, email...">
+      </div>
+      <button class="btn-primary" id="btnAddTarget">+ Ajouter</button>
+    </section>
+
+    <!-- Filtres de statut -->
+    <div class="filter-pills" id="statusFilters">
+      <button class="pill active" data-status="ALL">Tous</button>
+      <button class="pill" data-status="À contacter">À contacter</button>
+      <button class="pill" data-status="__RELANCE_DUE__">⏰ Relance due</button>
+      <button class="pill" data-status="Envoyé">Envoyé</button>
+      <button class="pill" data-status="Relancé">Relancé</button>
+      <button class="pill" data-status="Répondu">Répondu</button>
+      <button class="pill" data-status="Entretien">Entretien</button>
+      <button class="pill" data-status="Inscrit">Inscrit</button>
+      <button class="pill" data-status="Refus / Clos">Refus / Clos</button>
+    </div>
+
+    <!-- Liste des fiches -->
+    <section id="cardsList" class="cards-list">
+      <div class="empty-state">Chargement du cockpit…</div>
+    </section>
+  </main>
+
+  <!-- ===== MODAL COMPOSER EMAIL + CV PDF ===== -->
+  <div class="modal-backdrop hidden" id="emailModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="emailModalTitle">Préparer le mail</h2>
+          <p class="modal-sub" id="emailModalSub"></p>
+        </div>
+        <button class="close-btn" data-close="emailModal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="email-type-row">
+          <button class="seg-btn active" id="segInitial" type="button">Premier contact</button>
+          <button class="seg-btn" id="segRelance" type="button">Relance J+4</button>
+        </div>
+
+        <label class="field-label">Destinataire (email)</label>
+        <input type="email" id="mailTo" class="input" placeholder="recrutement@entreprise.fr">
+
+        <label class="field-label">Objet</label>
+        <input type="text" id="mailSubject" class="input">
+
+        <label class="field-label">Message</label>
+        <textarea id="mailBody" class="textarea" rows="11"></textarea>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="mailAttachCv" checked>
+          <span id="mailCvLabel">Joindre automatiquement le CV PDF depuis Drive</span>
+        </label>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-secondary" id="btnCopyMail" type="button">📋 Copier</button>
+        <button class="btn-secondary" id="btnCreateDraft" type="button">📝 Brouillon Gmail</button>
+        <button class="btn-emerald" id="btnSendMail" type="button">🚀 Envoyer avec CV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL AJOUT / ÉDITION FICHE ===== -->
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="editModalTitle">Nouvelle cible</h2>
+        <button class="close-btn" data-close="editModal">✕</button>
+      </div>
+      <form id="editForm" class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="form-row">
+          <div>
+            <label class="field-label">Entreprise / Agence *</label>
+            <input type="text" id="editEntreprise" class="input" required placeholder="Ex: Helpline, Adecco IT...">
+          </div>
+          <div>
+            <label class="field-label">Priorité</label>
+            <select id="editPriorite" class="input">
+              <option value="Haute">Haute</option>
+              <option value="Moyenne" selected>Moyenne</option>
+              <option value="Basse">Basse</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label">Pôle / Poste visé</label>
+            <input type="text" id="editPole" class="input" placeholder="Ex: Support IT / Systèmes & Réseaux">
+          </div>
+          <div>
+            <label class="field-label">Ville / Accès (RER B)</label>
+            <input type="text" id="editVille" class="input" placeholder="Ex: Paris 9e / La Défense">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label">Email direct</label>
+            <input type="email" id="editEmail" class="input" placeholder="contact@...">
+          </div>
+          <div>
+            <label class="field-label">Téléphone</label>
+            <input type="text" id="editTel" class="input" placeholder="01 ...">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label">Portail / LinkedIn URL</label>
+            <input type="url" id="editPortail" class="input" placeholder="https://...">
+          </div>
+          <div>
+            <label class="field-label">Statut</label>
+            <select id="editStatut" class="input">
+              <option value="À contacter">À contacter</option>
+              <option value="Envoyé">Envoyé</option>
+              <option value="Relancé">Relancé</option>
+              <option value="Répondu">Répondu</option>
+              <option value="Entretien">Entretien</option>
+              <option value="Inscrit">Inscrit</option>
+              <option value="Refus / Clos">Refus / Clos</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label">Notes</label>
+        <textarea id="editNotes" class="textarea" rows="3" placeholder="Infos utiles, nom du recruteur, date d'entretien..."></textarea>
+
+        <div class="modal-foot" style="padding: 14px 0 0; border: 0;">
+          <button type="button" class="btn-secondary" data-close="editModal">Annuler</button>
+          <button type="submit" class="btn-primary" id="btnSaveTarget">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL MODÈLES & CONFIG ===== -->
+  <div class="modal-backdrop hidden" id="templatesModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h2>Modèles d'emails & CV Drive</h2>
+        <button class="close-btn" data-close="templatesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Variables disponibles : <code>{{Entreprise}}</code> et <code>{{Pole}}</code>.</p>
+        <div class="form-row">
+          <div>
+            <label class="field-label">ID Drive CV Intérim</label>
+            <input type="text" id="cfgCvInterim" class="input">
+          </div>
+          <div>
+            <label class="field-label">ID Drive CV Alternance</label>
+            <input type="text" id="cfgCvAlternance" class="input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">Quota max / jour</label>
+            <input type="number" id="cfgQuota" class="input" min="1" max="50">
+          </div>
+          <div>
+            <label class="field-label">Délai relance (jours)</label>
+            <input type="number" id="cfgDelai" class="input" min="1" max="30">
+          </div>
+        </div>
+
+        <h3 class="section-sep">⚡ Modèles Intérim IT & Tertiaire</h3>
+        <label class="field-label">Objet initial</label>
+        <input type="text" id="cfgObjInt" class="input">
+        <label class="field-label">Corps initial</label>
+        <textarea id="cfgBodyInt" class="textarea" rows="6"></textarea>
+        <label class="field-label">Objet relance</label>
+        <input type="text" id="cfgObjIntRel" class="input">
+        <label class="field-label">Corps relance</label>
+        <textarea id="cfgBodyIntRel" class="textarea" rows="4"></textarea>
+
+        <h3 class="section-sep">🎯 Modèles Alternance Sept. 2027</h3>
+        <label class="field-label">Objet initial</label>
+        <input type="text" id="cfgObjAlt" class="input">
+        <label class="field-label">Corps initial</label>
+        <textarea id="cfgBodyAlt" class="textarea" rows="6"></textarea>
+        <label class="field-label">Objet relance</label>
+        <input type="text" id="cfgObjAltRel" class="input">
+        <label class="field-label">Corps relance</label>
+        <textarea id="cfgBodyAltRel" class="textarea" rows="4"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" data-close="templatesModal">Fermer</button>
+        <button class="btn-primary" id="btnSaveConfig">💾 Enregistrer dans la BDD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL CONFIGURATION API ===== -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Connexion Backend Apps Script</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Ces paramètres restent stockés <b>uniquement sur ton appareil</b> (<code>localStorage</code>), jamais sur GitHub.</p>
+        <label class="field-label">URL Web App Google Apps Script</label>
+        <input type="url" id="cfgApiUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec">
+        <label class="field-label">Code secret (API_TOKEN)</label>
+        <input type="password" id="cfgApiToken" class="input" placeholder="Ton code secret..." autocomplete="off">
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" data-close="settingsModal">Fermer</button>
+        <button class="btn-primary" id="btnSaveApi">Connecter</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
