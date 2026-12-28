@@ -103,7 +103,7 @@ async function loadBootstrap(silent = false) {
 function renderAll() {
   $('senderBadge').textContent = state.sender
     ? `Expéditeur Gmail : ${state.sender}`
-    : "Connecté — expéditeur prêt";
+    : (getApiToken() ? 'En attente de connexion — clique sur 🔄' : 'Non connecté — clique sur ⚙️ pour entrer ton code secret');
 
   $('countInterim').textContent = state.interim.length;
   $('countAlternance').textContent = state.alternance.length;
@@ -172,7 +172,9 @@ function renderCards() {
     });
 
   if (!filtered.length) {
-    $('cardsList').innerHTML = `<div class="empty-state">Aucune fiche ne correspond à ce filtre.</div>`;
+    $('cardsList').innerHTML = !state.sender
+      ? `<div class="empty-state">🔑 <b>Connexion requise</b><br><br>Clique sur <b>⚙️</b> en haut à droite et colle ton code secret (<code>API_TOKEN</code>) pour charger tes 30 cibles et tes CV PDF.<br><br><button class="btn-primary" onclick="document.getElementById('btnSettings').click()">⚙️ Entrer mon code secret</button></div>`
+      : `<div class="empty-state">Aucune fiche ne correspond à ce filtre.</div>`;
     return;
   }
 
@@ -412,7 +414,7 @@ $('btnAddTarget').addEventListener('click', () => openEditModal(null));
 $('btnRefresh').addEventListener('click', () => loadBootstrap(false));
 $('btnTemplates').addEventListener('click', openTemplatesModal);
 $('btnSettings').addEventListener('click', () => {
-  $('cfgApiUrl').value = getApiUrl();
+  $('cfgApiUrl').value = DEFAULT_API_URL || getApiUrl();
   $('cfgApiToken').value = getApiToken();
   openModal('settingsModal');
 });
