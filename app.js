@@ -19,8 +19,10 @@ const state = {
   quota: 15,
   interim: [],
   alternance: [],
+  pmsmp: [],
+  ecoles: [],
   config: {},
-  cvs: { interim: {}, alternance: {} },
+  cvs: { interim: {}, alternance: {}, pmsmp: {} },
   activeMailItem: null,
   mailIsRelance: false
 };
@@ -67,7 +69,9 @@ function isRelanceDue(item) {
 }
 
 function currentList() {
-  return state.tab === 'interim' ? state.interim : state.alternance;
+  if (state.tab === 'interim') return state.interim;
+  if (state.tab === 'pmsmp') return state.pmsmp;
+  return state.alternance;
 }
 
 function applyData(data) {
@@ -77,8 +81,10 @@ function applyData(data) {
   state.quota = Number(data.quota || 15);
   state.interim = Array.isArray(data.interim) ? data.interim : [];
   state.alternance = Array.isArray(data.alternance) ? data.alternance : [];
+  state.pmsmp = Array.isArray(data.pmsmp) ? data.pmsmp : [];
+  state.ecoles = Array.isArray(data.ecoles) ? data.ecoles : [];
   state.config = data.config || {};
-  state.cvs = data.cvs || { interim: {}, alternance: {} };
+  state.cvs = data.cvs || { interim: {}, alternance: {}, pmsmp: {} };
   try {
     localStorage.setItem(STORAGE.CACHE, JSON.stringify(data));
   } catch {}
@@ -107,6 +113,7 @@ function renderAll() {
 
   $('countInterim').textContent = state.interim.length;
   $('countAlternance').textContent = state.alternance.length;
+  $('countPmsmp').textContent = state.pmsmp.length;
 
   document.querySelectorAll('.mode-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === state.tab);
@@ -252,13 +259,12 @@ function fillEmailComposer(item, isRelance) {
   $('segInitial').classList.toggle('active', !isRelance);
   $('segRelance').classList.toggle('active', isRelance);
 
-  const isInt = state.tab === 'interim';
-  const objKey = isInt
-    ? (isRelance ? 'OBJET_INTERIM_RELANCE' : 'OBJET_INTERIM')
-    : (isRelance ? 'OBJET_ALTERNANCE_RELANCE' : 'OBJET_ALTERNANCE');
-  const bodyKey = isInt
-    ? (isRelance ? 'CORPS_INTERIM_RELANCE' : 'CORPS_INTERIM')
-    : (isRelance ? 'CORPS_ALTERNANCE_RELANCE' : 'CORPS_ALTERNANCE');
+  const keyMap = {
+    interim: isRelance ? ['OBJET_INTERIM_RELANCE', 'CORPS_INTERIM_RELANCE'] : ['OBJET_INTERIM', 'CORPS_INTERIM'],
+    alternance: isRelance ? ['OBJET_ALTERNANCE_RELANCE', 'CORPS_ALTERNANCE_RELANCE'] : ['OBJET_ALTERNANCE', 'CORPS_ALTERNANCE'],
+    pmsmp: isRelance ? ['OBJET_PMSMP_RELANCE', 'CORPS_PMSMP_RELANCE'] : ['OBJET_PMSMP', 'CORPS_PMSMP']
+  };
+  const [objKey, bodyKey] = keyMap[state.tab] || keyMap.alternance;
 
   $('mailTo').value = item.Email || '';
   $('mailSubject').value = interpolate(state.config[objKey] || '', item);
@@ -346,9 +352,10 @@ async function dispatchEmail(mode) {
 }
 
 function openEditModal(item = null) {
-  $('editModalTitle').textContent = item
-    ? `Modifier — ${item.Entreprise}`
-    : (state.tab === 'interim' ? 'Nouvelle agence Intérim' : 'Nouvelle entreprise Alternance');
+  const newLabel = state.tab === 'interim'
+    ? 'Nouvelle agence Intérim'
+    : (state.tab === 'pmsmp' ? 'Nouvelle cible Stage PMSMP' : 'Nouvelle entreprise Alternance');
+  $('editModalTitle').textContent = item ? `Modifier — ${item.Entreprise}` : newLabel;
   $('editId').value = item ? item.ID : '';
   $('editEntreprise').value = item ? item.Entreprise : '';
   $('editPriorite').value = item ? (item.Priorite || 'Moyenne') : 'Haute';
@@ -376,7 +383,45 @@ function openTemplatesModal() {
   $('cfgBodyAlt').value = c.CORPS_ALTERNANCE || '';
   $('cfgObjAltRel').value = c.OBJET_ALTERNANCE_RELANCE || '';
   $('cfgBodyAltRel').value = c.CORPS_ALTERNANCE_RELANCE || '';
+  $('cfgObjPms').value = c.OBJET_PMSMP || '';
+  $('cfgBodyPms').value = c.CORPS_PMSMP || '';
+  $('cfgObjPmsRel').value = c.OBJET_PMSMP_RELANCE || '';
+  $('cfgBodyPmsRel').value = c.CORPS_PMSMP_RELANCE || '';
   openModal('templatesModal');
+}
+
+function openSchoolsModal() {
+  const list = [...(state.ecoles || [])].sort((a, b) => {
+    const aOk = /admis/i.test(a['Avancement / Réponse'] || '') ? 0 : 1;
+    const bOk = /admis/i.test(b['Avancement / Réponse'] || '') ? 0 : 1;
+    return aOk - bOk;
+  });
+  $('schoolsList').innerHTML = list.length
+    ? list.map((ec) => {
+        const nom = ec['Nom École / Entreprise'] || 'École';
+        const av = ec['Avancement / Réponse'] || ec['Statut'] || '';
+        const admis = /admis/i.test(av);
+        const tel = ec['Téléphone Direct'] || '';
+        const email = ec['Email'] || '';
+        const notes = ec['Notes & Contact Direct'] || '';
+        const ville = ec['Ville / Infos'] || '';
+        return `
+          <div class="school-item ${admis ? 'admitted' : ''}">
+            <div class="school-top">
+              <strong>${admis ? '🏆 ' : ''}${esc(nom)}</strong>
+              <span class="badge ${admis ? 'prio-Basse' : 'badge-date'}" style="${admis ? 'background:var(--emerald-soft);color:#6ee7b7;' : ''}">${esc(av)}</span>
+            </div>
+            <div class="hint">${esc(ec['Formation / Poste'] || '')}</div>
+            ${ville ? `<div class="hint">📍 ${esc(ville)}</div>` : ''}
+            <div class="contact-links">
+              ${email && email.includes('@') ? `<span class="chip-link">✉️ ${esc(email)}</span>` : ''}
+              ${tel ? `<a class="chip-link" href="tel:${esc(tel.replace(/\s+/g, ''))}">📞 ${esc(tel)}</a>` : ''}
+            </div>
+            ${notes ? `<div class="card-notes">${esc(notes)}</div>` : ''}
+          </div>`;
+      }).join('')
+    : '<div class="empty-state">Archive écoles vide (pense à mettre à jour le déploiement Apps Script si tu viens de l\'ajouter).</div>';
+  openModal('schoolsModal');
 }
 
 function openModal(id) { $(id).classList.remove('hidden'); }
@@ -411,6 +456,7 @@ $('searchInput').addEventListener('input', (e) => {
 });
 
 $('btnAddTarget').addEventListener('click', () => openEditModal(null));
+$('btnSchools').addEventListener('click', openSchoolsModal);
 $('btnRefresh').addEventListener('click', () => loadBootstrap(false));
 $('btnTemplates').addEventListener('click', openTemplatesModal);
 $('btnSettings').addEventListener('click', () => {
@@ -470,6 +516,7 @@ $('cardsList').addEventListener('click', async (e) => {
     try {
       await apiPost({ action: 'delete', tab: state.tab, id: item.ID });
       if (state.tab === 'interim') state.interim = state.interim.filter((x) => x.ID !== item.ID);
+      else if (state.tab === 'pmsmp') state.pmsmp = state.pmsmp.filter((x) => x.ID !== item.ID);
       else state.alternance = state.alternance.filter((x) => x.ID !== item.ID);
       renderAll();
       showToast('🗑️ Fiche supprimée', 'ok');
@@ -545,7 +592,11 @@ $('btnSaveConfig').addEventListener('click', async () => {
         OBJET_ALTERNANCE: $('cfgObjAlt').value.trim(),
         CORPS_ALTERNANCE: $('cfgBodyAlt').value.trim(),
         OBJET_ALTERNANCE_RELANCE: $('cfgObjAltRel').value.trim(),
-        CORPS_ALTERNANCE_RELANCE: $('cfgBodyAltRel').value.trim()
+        CORPS_ALTERNANCE_RELANCE: $('cfgBodyAltRel').value.trim(),
+        OBJET_PMSMP: $('cfgObjPms').value.trim(),
+        CORPS_PMSMP: $('cfgBodyPms').value.trim(),
+        OBJET_PMSMP_RELANCE: $('cfgObjPmsRel').value.trim(),
+        CORPS_PMSMP_RELANCE: $('cfgBodyPmsRel').value.trim()
       }
     });
     showToast('💾 Modèles & configuration enregistrés', 'ok');

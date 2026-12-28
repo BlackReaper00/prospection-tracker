@@ -24,6 +24,7 @@
       </div>
 
       <div class="header-actions">
+        <button class="icon-btn btn-school" id="btnSchools" title="Archive recherche d'écoles (IGENSIA Tech admis)">🎓 <span>IGENSIA ✓</span></button>
         <button class="icon-btn" id="btnCheckReplies" title="Vérifier les réponses Gmail">📬 <span>Réponses</span></button>
         <button class="icon-btn" id="btnRefresh" title="Actualiser depuis Google Sheets">🔄</button>
         <button class="icon-btn" id="btnTemplates" title="Modèles de mails & CV">✉️ <span>Modèles</span></button>
@@ -31,12 +32,15 @@
       </div>
     </div>
 
-    <div class="mode-bar">
+    <div class="mode-bar mode-bar-3">
       <button class="mode-tab active" data-tab="interim" id="tabInterim">
-        ⚡ Intérim IT & Tertiaire <span class="tab-count" id="countInterim">0</span>
+        ⚡ Intérim IT <span class="tab-count" id="countInterim">0</span>
       </button>
       <button class="mode-tab" data-tab="alternance" id="tabAlternance">
-        🎯 Alternance Sept. 2027 <span class="tab-count" id="countAlternance">0</span>
+        🎯 Alternance 2027 <span class="tab-count" id="countAlternance">0</span>
+      </button>
+      <button class="mode-tab" data-tab="pmsmp" id="tabPmsmp">
+        🧪 Stage PMSMP <span class="tab-count" id="countPmsmp">0</span>
       </button>
     </div>
   </header>
@@ -261,10 +265,39 @@
         <input type="text" id="cfgObjAltRel" class="input">
         <label class="field-label">Corps relance</label>
         <textarea id="cfgBodyAltRel" class="textarea" rows="4"></textarea>
+
+        <h3 class="section-sep">🧪 Modèles Stage PMSMP (Immersion)</h3>
+        <label class="field-label">Objet initial</label>
+        <input type="text" id="cfgObjPms" class="input">
+        <label class="field-label">Corps initial</label>
+        <textarea id="cfgBodyPms" class="textarea" rows="6"></textarea>
+        <label class="field-label">Objet relance</label>
+        <input type="text" id="cfgObjPmsRel" class="input">
+        <label class="field-label">Corps relance</label>
+        <textarea id="cfgBodyPmsRel" class="textarea" rows="4"></textarea>
       </div>
       <div class="modal-foot">
         <button class="btn-secondary" data-close="templatesModal">Fermer</button>
         <button class="btn-primary" id="btnSaveConfig">💾 Enregistrer dans la BDD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ARCHIVE ÉCOLES (TERMINÉ) ===== -->
+  <div class="modal-backdrop hidden" id="schoolsModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2>🎓 Recherche d'Écoles RNCP 4 — Terminée</h2>
+          <p class="modal-sub">Archive en lecture seule (admis à IGENSIA Tech Paris — Septembre 2027)</p>
+        </div>
+        <button class="close-btn" data-close="schoolsModal">✕</button>
+      </div>
+      <div class="modal-body" id="schoolsList">
+        <div class="empty-state">Aucune école archivée chargée.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" data-close="schoolsModal">Fermer</button>
       </div>
     </div>
   </div>
