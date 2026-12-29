@@ -1547,7 +1547,7 @@ $('btnSaveApi').addEventListener('click', async () => {
 $('btnSaveGeminiKey').addEventListener('click', async () => {
   const key = $('cfgGeminiKey').value.trim();
   if (!key) {
-    showToast('Colle ta clé API Gemini (AIzaSy…) avant de valider.', 'err');
+    showToast('Colle ta clé API Gemini (AQ.… ou AIza…) avant de valider.', 'err');
     return;
   }
   const btn = $('btnSaveGeminiKey');
