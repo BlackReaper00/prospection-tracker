@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d16">
+  <meta name="theme-color" content="#080c15">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Prospection 2027">
@@ -14,318 +14,732 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
+  <div class="app-shell">
+    <!-- ===== SIDEBAR STUDIO (DESKTOP) ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <img src="./icon-192.png" alt="Logo Prospection" class="brand-logo">
+          <div>
+            <h1>Prospection 2027</h1>
+            <div class="brand-sub" id="senderBadge">Connexion en cours…</div>
+          </div>
+        </div>
+
+        <button class="btn-primary sidebar-cta" id="btnCheckReplies" title="Scanner Gmail et résumer les réponses avec Gemini IA">
+          📬 Analyser réponses (IA)
+        </button>
+
+        <div class="nav-label">Pilotage & Pipelines</div>
+        <nav class="side-nav" id="sideNav">
+          <button class="nav-tab active" data-view="cockpit">
+            <span class="nav-ico">🏠</span>
+            <span>Cockpit</span>
+            <span class="nav-badge badge-emerald hidden" id="navReplyAlert">0</span>
+          </button>
+          <button class="nav-tab" data-view="interim">
+            <span class="nav-ico">⚡</span>
+            <span>Intérim IT</span>
+            <span class="nav-badge" id="countInterim">0</span>
+          </button>
+          <button class="nav-tab" data-view="alternance">
+            <span class="nav-ico">🎯</span>
+            <span>Alternance 2027</span>
+            <span class="nav-badge" id="countAlternance">0</span>
+          </button>
+          <button class="nav-tab" data-view="pmsmp">
+            <span class="nav-ico">🧪</span>
+            <span>Stage PMSMP</span>
+            <span class="nav-badge" id="countPmsmp">0</span>
+          </button>
+          <button class="nav-tab" data-view="templates">
+            <span class="nav-ico">✉️</span>
+            <span>Modèles & CV</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="status-pills-stack">
+          <div class="sync-pill" id="sidebarQuotaPill">📤 Envois : 0 / 15</div>
+          <div class="ai-pill" id="sidebarAiPill">🧠 IA Gemini : Vérif…</div>
+        </div>
+        <button class="side-util-btn btn-school-util" id="btnSchools">🎓 Archive IGENSIA ✓</button>
+        <button class="side-util-btn" id="btnRefresh">🔄 Actualiser les données</button>
+        <button class="side-util-btn" id="btnExportCsv">📥 Exporter CSV</button>
+        <button class="side-util-btn" id="btnSettings">⚙️ API & IA Gemini</button>
+      </div>
+    </aside>
+
+    <!-- ===== HEADER MOBILE ===== -->
+    <header class="mobile-header">
       <div class="brand">
         <img src="./icon-192.png" alt="Logo Prospection" class="brand-logo">
         <div>
           <h1>Prospection 2027</h1>
-          <div class="brand-sub" id="senderBadge">Non connecté — configure l'API ⚙️</div>
+          <div class="brand-sub" id="mobileSenderBadge">Studio CRM IA</div>
         </div>
       </div>
-
       <div class="header-actions">
-        <button class="icon-btn btn-school" id="btnSchools" title="Archive recherche d'écoles (IGENSIA Tech admis)">🎓 <span>IGENSIA ✓</span></button>
-        <button class="icon-btn" id="btnCheckReplies" title="Vérifier les réponses Gmail">📬 <span>Réponses</span></button>
-        <button class="icon-btn" id="btnRefresh" title="Actualiser depuis Google Sheets">🔄</button>
-        <button class="icon-btn" id="btnTemplates" title="Modèles de mails & CV">✉️ <span>Modèles</span></button>
-        <button class="icon-btn" id="btnSettings" title="Configuration API">⚙️</button>
+        <button class="icon-btn btn-ia-mini" id="btnMobileCheckReplies" title="Analyser réponses IA">📬 IA</button>
+        <button class="icon-btn" id="btnMobileRefresh" title="Actualiser">🔄</button>
+        <button class="icon-btn" id="btnMobileSettings" title="Paramètres">⚙️</button>
       </div>
-    </div>
+    </header>
 
-    <div class="mode-bar mode-bar-3">
-      <button class="mode-tab active" data-tab="interim" id="tabInterim">
-        ⚡ Intérim IT <span class="tab-count" id="countInterim">0</span>
-      </button>
-      <button class="mode-tab" data-tab="alternance" id="tabAlternance">
-        🎯 Alternance 2027 <span class="tab-count" id="countAlternance">0</span>
-      </button>
-      <button class="mode-tab" data-tab="pmsmp" id="tabPmsmp">
-        🧪 Stage PMSMP <span class="tab-count" id="countPmsmp">0</span>
-      </button>
-    </div>
-  </header>
+    <!-- ===== MAIN STAGE ===== -->
+    <main class="main-stage">
 
-  <main class="container">
-    <!-- Bandeau d'état / quota -->
-    <div class="meta-strip">
-      <div class="meta-pill" id="cvBadge">📎 CV actif : —</div>
-      <div class="meta-pill" id="quotaBadge">📤 Quota jour : 0 / 15</div>
-    </div>
+      <!-- ========== VUE 1 : COCKPIT GLOBAL ========== -->
+      <section class="view active" id="view-cockpit">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Cockpit Prospection</h2>
+            <p class="page-sub" id="cockpitSubtitle">Vue unifiée Intérim IT, Alternance Sept. 2027 & Stage PMSMP</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn-secondary" id="btnCockpitScanForce" title="Ré-analyser aussi les fils déjà traités avec l'IA">🧠 Re-scanner IA</button>
+            <button class="btn-primary" id="btnCockpitQuickBatch">🚀 Lancer un lot prioritaire</button>
+          </div>
+        </div>
 
-    <!-- KPIs -->
-    <section class="kpi-grid">
-      <button class="kpi-card kpi-blue" data-quick-filter="À contacter">
-        <span class="kpi-label">À contacter</span>
-        <strong class="kpi-val" id="kpiTodo">0</strong>
-      </button>
-      <button class="kpi-card kpi-amber" data-quick-filter="__RELANCE_DUE__">
-        <span class="kpi-label">Relances J+4</span>
-        <strong class="kpi-val" id="kpiRelance">0</strong>
-      </button>
-      <button class="kpi-card kpi-slate" data-quick-filter="Envoyé">
-        <span class="kpi-label">En attente</span>
-        <strong class="kpi-val" id="kpiSent">0</strong>
-      </button>
-      <button class="kpi-card kpi-emerald" data-quick-filter="__POSITIVE__">
-        <span class="kpi-label">Réponses / Entretiens</span>
-        <strong class="kpi-val" id="kpiPositive">0</strong>
-      </button>
-    </section>
+        <!-- 4 Hero KPIs -->
+        <div class="hero-grid-4">
+          <div class="hero-card tone-blue" data-cockpit-jump="todo">
+            <div class="hero-top">
+              <span class="hero-label">À contacter</span>
+              <span class="hero-ico">🎯</span>
+            </div>
+            <div class="hero-val" id="ckTodo">0</div>
+            <div class="hero-sub" id="ckTodoSub">Intérim 0 • Alt. 0 • PMSMP 0</div>
+          </div>
 
-    <!-- Barre de recherche & actions -->
-    <section class="toolbar">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="search" id="searchInput" name="prospection_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Rechercher une entreprise, pôle, ville, email...">
-      </div>
-      <button class="btn-primary" id="btnAddTarget">+ Ajouter</button>
-    </section>
+          <div class="hero-card tone-amber" data-cockpit-jump="relance">
+            <div class="hero-top">
+              <span class="hero-label">Relances dues (J+4)</span>
+              <span class="hero-ico">⏰</span>
+            </div>
+            <div class="hero-val" id="ckRelance">0</div>
+            <div class="hero-sub" id="ckRelanceSub">Aucune relance en retard</div>
+          </div>
 
-    <!-- Filtres de statut -->
-    <div class="filter-pills" id="statusFilters">
-      <button class="pill active" data-status="ALL">Tous</button>
-      <button class="pill" data-status="À contacter">À contacter</button>
-      <button class="pill" data-status="__RELANCE_DUE__">⏰ Relance due</button>
-      <button class="pill" data-status="Envoyé">Envoyé</button>
-      <button class="pill" data-status="Relancé">Relancé</button>
-      <button class="pill" data-status="Répondu">Répondu</button>
-      <button class="pill" data-status="Entretien">Entretien</button>
-      <button class="pill" data-status="Inscrit">Inscrit</button>
-      <button class="pill" data-status="Refus / Clos">Refus / Clos</button>
-    </div>
+          <div class="hero-card tone-purple" data-cockpit-jump="sent">
+            <div class="hero-top">
+              <span class="hero-label">En attente</span>
+              <span class="hero-ico">📤</span>
+            </div>
+            <div class="hero-val" id="ckSent">0</div>
+            <div class="hero-sub" id="ckSentSub">Envoyés & relancés actifs</div>
+          </div>
 
-    <!-- Liste des fiches -->
-    <section id="cardsList" class="cards-list">
-      <div class="empty-state">Chargement du cockpit…</div>
-    </section>
-  </main>
+          <div class="hero-card tone-emerald" data-cockpit-jump="positive">
+            <div class="hero-top">
+              <span class="hero-label">Réponses & Entretiens</span>
+              <span class="hero-ico">🔥</span>
+            </div>
+            <div class="hero-val" id="ckPositive">0</div>
+            <div class="hero-sub" id="ckPositiveSub">Taux de réponse : 0 %</div>
+          </div>
+        </div>
 
-  <!-- ===== MODAL COMPOSER EMAIL + CV PDF ===== -->
+        <!-- Grille principale 2 colonnes -->
+        <div class="cockpit-grid">
+          <div class="cockpit-col">
+            <!-- Plan d'action du jour -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>⚡ Plan d'action du jour</h3>
+                  <p class="panel-sub">Actions prioritaires calculées en temps réel sur tes 3 bases</p>
+                </div>
+              </div>
+              <div id="dailyActionsList" class="daily-actions-list"></div>
+            </div>
+
+            <!-- Entonnoir de conversion -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>📊 Entonnoir de conversion</h3>
+                  <p class="panel-sub">Progression globale toutes campagnes confondues</p>
+                </div>
+                <span class="pill-tag" id="funnelConvRate">0 % réponses</span>
+              </div>
+              <div id="funnelBars" class="funnel-bars"></div>
+              <div id="pipelineBreakdown" class="pipeline-breakdown"></div>
+            </div>
+          </div>
+
+          <div class="cockpit-col">
+            <!-- Dernières réponses analysées par l'IA -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>🧠 Analyses IA & Dernières réponses</h3>
+                  <p class="panel-sub">Résumés automatiques Gemini et prochaines actions conseillées</p>
+                </div>
+                <button class="btn-mini" id="btnCockpitAnalyze">📬 Actualiser IA</button>
+              </div>
+              <div id="cockpitRepliesList" class="replies-feed"></div>
+            </div>
+
+            <!-- Entretiens planifiés -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>📅 Entretiens & Préparation IA</h3>
+                  <p class="panel-sub">Fiches en phase entretien — génère ton brief 30s en 1 clic</p>
+                </div>
+              </div>
+              <div id="cockpitInterviewsList" class="interviews-feed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VUE 2 : PIPELINE CRM (INTÉRIM / ALTERNANCE / PMSMP) ========== -->
+      <section class="view" id="view-pipeline">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title" id="pipeTitle">⚡ Intérim IT & Tertiaire</h2>
+            <div class="pipe-meta-row">
+              <span class="meta-pill" id="cvBadge">📎 CV actif : …</span>
+              <span class="meta-pill" id="quotaBadge">📤 Envois aujourd'hui : 0 / 15</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <div class="view-toggle" id="crmViewToggle">
+              <button class="vt-btn active" data-mode="table">📋 Tableau</button>
+              <button class="vt-btn" data-mode="kanban">📌 Kanban</button>
+            </div>
+            <button class="btn-primary" id="btnAddTarget">+ Ajouter</button>
+          </div>
+        </div>
+
+        <!-- 4 Mini KPIs pipeline actif -->
+        <div class="kpi-grid">
+          <div class="kpi-card" data-quick-filter="À contacter">
+            <div class="kpi-label">À contacter</div>
+            <div class="kpi-val accent" id="kpiTodo">0</div>
+          </div>
+          <div class="kpi-card" data-quick-filter="__RELANCE_DUE__">
+            <div class="kpi-label">Relances J+4</div>
+            <div class="kpi-val amber" id="kpiRelance">0</div>
+          </div>
+          <div class="kpi-card" data-quick-filter="Envoyé">
+            <div class="kpi-label">En attente</div>
+            <div class="kpi-val" id="kpiSent">0</div>
+          </div>
+          <div class="kpi-card" data-quick-filter="__POSITIVE__">
+            <div class="kpi-label">Réponses / Entretiens</div>
+            <div class="kpi-val emerald" id="kpiPositive">0</div>
+          </div>
+        </div>
+
+        <!-- Barre recherche + sélection rapide lot -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="searchInput" name="crm_filter_query" placeholder="Rechercher une entreprise, pôle, ville, résumé IA…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')">
+          </div>
+          <div class="batch-quick-btns">
+            <button class="btn-secondary btn-sm" id="btnSelectPriorities" title="Sélectionner les cibles prioritaires avec email à contacter">☑ Prioritaires</button>
+            <button class="btn-secondary btn-sm" id="btnSelectRelances" title="Sélectionner les relances J+4 dues">⏰ Relances J+4</button>
+          </div>
+        </div>
+
+        <!-- Filtres statuts -->
+        <div class="filter-pills" id="statusFilters">
+          <button class="pill active" data-status="ALL">Tous</button>
+          <button class="pill" data-status="À contacter">À contacter</button>
+          <button class="pill" data-status="__RELANCE_DUE__">⏰ Relance due</button>
+          <button class="pill" data-status="Envoyé">Envoyé</button>
+          <button class="pill" data-status="Relancé">Relancé</button>
+          <button class="pill" data-status="Répondu">Répondu</button>
+          <button class="pill" data-status="Entretien">Entretien</button>
+          <button class="pill" data-status="Inscrit">Inscrit</button>
+          <button class="pill" data-status="Refus / Clos">Refus / Clos</button>
+        </div>
+
+        <!-- Barre d'action lot (visible dès qu'au moins 1 fiche est cochée) -->
+        <div class="batch-bar hidden" id="batchBar">
+          <div class="batch-bar-info">
+            <strong id="batchCountLabel">0 cible sélectionnée</strong>
+            <span id="batchQuotaHint" class="hint"></span>
+          </div>
+          <div class="batch-bar-actions">
+            <button class="btn-secondary btn-sm" id="btnBatchDraft">📝 Créer brouillons</button>
+            <button class="btn-emerald btn-sm" id="btnBatchSend">🚀 Envoyer le lot</button>
+            <button class="btn-ghost btn-sm" id="btnBatchClear">✕</button>
+          </div>
+        </div>
+
+        <!-- Conteneur Tableau CRM / Cartes mobiles -->
+        <div id="crmTableWrap" class="crm-table-wrap"></div>
+
+        <!-- Conteneur Kanban -->
+        <div id="crmKanbanWrap" class="kanban-board hidden"></div>
+      </section>
+
+      <!-- ========== VUE 3 : MODÈLES & CV PDF ========== -->
+      <section class="view" id="view-templates">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">✉️ Modèles d'emails & CV PDF</h2>
+            <p class="page-sub">Variables automatiques : <code>{{Entreprise}}</code> et <code>{{Pole}}</code> • Sauvegardé dans l'onglet <code>Config</code></p>
+          </div>
+          <div class="page-actions">
+            <button class="btn-primary" id="btnSaveConfig">💾 Enregistrer la configuration</button>
+          </div>
+        </div>
+
+        <!-- Cartes CV & Quotas -->
+        <div class="tpl-top-grid">
+          <div class="panel">
+            <h3>📎 Fichiers CV PDF (Google Drive)</h3>
+            <div class="field-group">
+              <label>ID Drive — CV Intérim IT</label>
+              <input type="text" id="cfgCvInterim" autocomplete="off">
+              <div class="cv-status-line" id="tplCvIntMeta"></div>
+            </div>
+            <div class="field-group">
+              <label>ID Drive — CV Alternance & Stage PMSMP</label>
+              <input type="text" id="cfgCvAlternance" autocomplete="off">
+              <div class="cv-status-line" id="tplCvAltMeta"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>🛡️ Limites anti-spam & relances</h3>
+            <div class="grid-2">
+              <div class="field-group">
+                <label>Quota max d'envois / jour</label>
+                <input type="number" id="cfgQuota" min="1" max="50">
+                <span class="hint">Recommandé : 10 à 15 mails / jour max pour rester en boîte principale.</span>
+              </div>
+              <div class="field-group">
+                <label>Délai auto de relance (jours)</label>
+                <input type="number" id="cfgDelai" min="1" max="30">
+                <span class="hint">Déclenche l'alerte ⏰ Relance due après envoi sans réponse.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglets de modèles -->
+        <div class="panel">
+          <div class="tpl-tabs" id="tplTabs">
+            <button class="tpl-tab active" data-tpl="interim">⚡ Modèle Intérim IT</button>
+            <button class="tpl-tab" data-tpl="alternance">🎯 Modèle Alternance 2027</button>
+            <button class="tpl-tab" data-tpl="pmsmp">🧪 Modèle Stage PMSMP</button>
+          </div>
+
+          <div class="tpl-pane active" id="tplPane-interim">
+            <div class="grid-2">
+              <div class="tpl-box">
+                <h4>1er contact — Intérim</h4>
+                <div class="field-group">
+                  <label>Objet</label>
+                  <input type="text" id="cfgObjInt">
+                </div>
+                <div class="field-group">
+                  <label>Corps du message</label>
+                  <textarea id="cfgBodyInt" rows="11"></textarea>
+                </div>
+              </div>
+              <div class="tpl-box">
+                <h4>Relance J+4 — Intérim</h4>
+                <div class="field-group">
+                  <label>Objet relance</label>
+                  <input type="text" id="cfgObjIntRel">
+                </div>
+                <div class="field-group">
+                  <label>Corps relance</label>
+                  <textarea id="cfgBodyIntRel" rows="11"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tpl-pane" id="tplPane-alternance">
+            <div class="grid-2">
+              <div class="tpl-box">
+                <h4>1er contact — Alternance Sept. 2027</h4>
+                <div class="field-group">
+                  <label>Objet</label>
+                  <input type="text" id="cfgObjAlt">
+                </div>
+                <div class="field-group">
+                  <label>Corps du message</label>
+                  <textarea id="cfgBodyAlt" rows="11"></textarea>
+                </div>
+              </div>
+              <div class="tpl-box">
+                <h4>Relance J+4 — Alternance</h4>
+                <div class="field-group">
+                  <label>Objet relance</label>
+                  <input type="text" id="cfgObjAltRel">
+                </div>
+                <div class="field-group">
+                  <label>Corps relance</label>
+                  <textarea id="cfgBodyAltRel" rows="11"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tpl-pane" id="tplPane-pmsmp">
+            <div class="grid-2">
+              <div class="tpl-box">
+                <h4>1er contact — Stage PMSMP</h4>
+                <div class="field-group">
+                  <label>Objet</label>
+                  <input type="text" id="cfgObjPms">
+                </div>
+                <div class="field-group">
+                  <label>Corps du message</label>
+                  <textarea id="cfgBodyPms" rows="11"></textarea>
+                </div>
+              </div>
+              <div class="tpl-box">
+                <h4>Relance J+4 — Stage PMSMP</h4>
+                <div class="field-group">
+                  <label>Objet relance</label>
+                  <input type="text" id="cfgObjPmsRel">
+                </div>
+                <div class="field-group">
+                  <label>Corps relance</label>
+                  <textarea id="cfgBodyPmsRel" rows="11"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== BOTTOM DOCK MOBILE ===== -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="mnav-btn active" data-view="cockpit"><span>🏠</span><small>Cockpit</small></button>
+      <button class="mnav-btn" data-view="interim"><span>⚡</span><small>Intérim</small></button>
+      <button class="mnav-btn" data-view="alternance"><span>🎯</span><small>Alt. 27</small></button>
+      <button class="mnav-btn" data-view="pmsmp"><span>🧪</span><small>PMSMP</small></button>
+      <button class="mnav-btn" data-view="templates"><span>✉️</span><small>Modèles</small></button>
+    </nav>
+  </div>
+
+  <!-- ========== MODAL : COMPOSITEUR D'EMAIL + IA GEMINI ========== -->
   <div class="modal-backdrop hidden" id="emailModal">
     <div class="modal modal-lg">
       <div class="modal-head">
         <div>
           <h2 id="emailModalTitle">Préparer le mail</h2>
-          <p class="modal-sub" id="emailModalSub"></p>
+          <div class="modal-sub" id="emailModalSub">Envoi avec CV PDF joint automatiquement</div>
         </div>
         <button class="close-btn" data-close="emailModal">✕</button>
       </div>
-
       <div class="modal-body">
-        <div class="email-type-row">
-          <button class="seg-btn active" id="segInitial" type="button">Premier contact</button>
-          <button class="seg-btn" id="segRelance" type="button">Relance J+4</button>
+        <div class="composer-top-bar">
+          <div class="segmented" id="mailTypeSwitch">
+            <button class="seg-btn active" id="segInitial" type="button">1er contact</button>
+            <button class="seg-btn" id="segRelance" type="button">Relance J+4</button>
+            <button class="seg-btn hidden" id="segReply" type="button">Réponse au fil</button>
+          </div>
+          <div class="ai-assist-btns">
+            <button class="btn-ai" id="btnAiPersonalize" type="button" title="Adapte le mail à cette entreprise avec Gemini IA">✨ Personnaliser (IA)</button>
+            <button class="btn-ai hidden" id="btnAiReply" type="button" title="Lit le dernier mail reçu et rédige une réponse adaptée">✨ Réponse IA</button>
+          </div>
         </div>
 
-        <label class="field-label">Destinataire (email)</label>
-        <input type="email" id="mailTo" class="input" placeholder="recrutement@entreprise.fr">
-
-        <label class="field-label">Objet</label>
-        <input type="text" id="mailSubject" class="input">
-
-        <label class="field-label">Message</label>
-        <textarea id="mailBody" class="textarea" rows="11"></textarea>
+        <div class="field-group">
+          <label>Destinataire (Email)</label>
+          <input type="email" id="mailTo" placeholder="recrutement@entreprise.fr" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label>Objet</label>
+          <input type="text" id="mailSubject">
+        </div>
+        <div class="field-group">
+          <label>Message</label>
+          <textarea id="mailBody" rows="11"></textarea>
+        </div>
 
         <label class="checkbox-row">
           <input type="checkbox" id="mailAttachCv" checked>
-          <span id="mailCvLabel">Joindre automatiquement le CV PDF depuis Drive</span>
+          <span id="mailCvLabel">Joindre automatiquement le CV PDF</span>
         </label>
       </div>
-
       <div class="modal-foot">
         <button class="btn-secondary" id="btnCopyMail" type="button">📋 Copier</button>
-        <button class="btn-secondary" id="btnCreateDraft" type="button">📝 Brouillon Gmail</button>
-        <button class="btn-emerald" id="btnSendMail" type="button">🚀 Envoyer avec CV</button>
+        <div class="foot-right">
+          <button class="btn-secondary" id="btnCreateDraft" type="button">📝 Brouillon Gmail</button>
+          <button class="btn-emerald" id="btnSendMail" type="button">🚀 Envoyer le mail</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===== MODAL AJOUT / ÉDITION FICHE ===== -->
+  <!-- ========== MODAL : ENVOI EN LOT (BATCH SENDER) ========== -->
+  <div class="modal-backdrop hidden" id="batchModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="batchModalTitle">🚀 Campagne d'envoi en lot</h2>
+          <div class="modal-sub" id="batchModalSub">Envoi séquentiel espacé (2,5 s) pour protéger ta délivrabilité Gmail</div>
+        </div>
+        <button class="close-btn" id="btnCloseBatchModal" data-close="batchModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="batch-controls">
+          <div class="segmented" id="batchModeSwitch">
+            <button class="seg-btn active" id="batchModeSend" type="button">🚀 Envoi direct</button>
+            <button class="seg-btn" id="batchModeDraft" type="button">📝 Brouillons Gmail</button>
+          </div>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="batchAttachCv" checked>
+            <span id="batchCvLabel">Joindre le CV PDF actif</span>
+          </label>
+        </div>
+
+        <div class="batch-progress-wrap hidden" id="batchProgressWrap">
+          <div class="batch-progress-head">
+            <span id="batchProgressLabel">Envoi en cours…</span>
+            <strong id="batchProgressCount">0 / 0</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="batchProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="batchPreviewList" class="batch-preview-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="btnCancelBatch" type="button">Fermer</button>
+        <div class="foot-right">
+          <button class="btn-danger hidden" id="btnStopBatch" type="button">⏹ Arrêter</button>
+          <button class="btn-emerald" id="btnRunBatch" type="button">🚀 Lancer le lot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : FIL GMAIL + ANALYSE IA + PRÉPA ENTRETIEN ========== -->
+  <div class="modal-backdrop hidden" id="threadModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="threadModalTitle">💬 Historique & Analyse IA</h2>
+          <div class="modal-sub" id="threadModalSub"></div>
+        </div>
+        <button class="close-btn" data-close="threadModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-insight-box" id="threadAiBox"></div>
+
+        <div class="interview-bar">
+          <div class="interview-date-wrap">
+            <label for="threadInterviewDate">📅 Date d'entretien</label>
+            <input type="date" id="threadInterviewDate">
+            <button class="btn-secondary btn-sm" id="btnSaveInterviewDate" type="button">Enregistrer</button>
+          </div>
+          <button class="btn-ai" id="btnPrepInterview" type="button">🎤 Préparer l'entretien (IA)</button>
+        </div>
+
+        <div id="interviewPrepBox" class="prep-box hidden"></div>
+
+        <div class="thread-section-title">Historique du fil Gmail</div>
+        <div id="threadMessages" class="thread-messages"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" data-close="threadModal" type="button">Fermer</button>
+        <div class="foot-right">
+          <button class="btn-emerald" id="btnReplyFromThread" type="button">✉️ Répondre dans le fil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : RAPPORT D'ANALYSE IA DES RÉPONSES ========== -->
+  <div class="modal-backdrop hidden" id="repliesModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="repliesModalTitle">🧠 Rapport d'analyse des réponses</h2>
+          <div class="modal-sub" id="repliesModalSub"></div>
+        </div>
+        <button class="close-btn" data-close="repliesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="repliesReportList" class="replies-feed"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-primary" data-close="repliesModal" type="button">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : AJOUT / ÉDITION FICHE ========== -->
   <div class="modal-backdrop hidden" id="editModal">
-    <div class="modal">
+    <div class="modal modal-lg">
       <div class="modal-head">
         <h2 id="editModalTitle">Nouvelle cible</h2>
         <button class="close-btn" data-close="editModal">✕</button>
       </div>
-      <form id="editForm" class="modal-body">
-        <input type="hidden" id="editId">
-        <div class="form-row">
-          <div>
-            <label class="field-label">Entreprise / Agence *</label>
-            <input type="text" id="editEntreprise" class="input" required placeholder="Ex: Helpline, Adecco IT...">
+      <form id="editForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Entreprise / Agence *</label>
+              <input type="text" id="editEntreprise" required>
+            </div>
+            <div class="field-group">
+              <label>Priorité</label>
+              <select id="editPriorite">
+                <option value="Haute">Haute</option>
+                <option value="Moyenne">Moyenne</option>
+                <option value="Basse">Basse</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="field-label">Priorité</label>
-            <select id="editPriorite" class="input">
-              <option value="Haute">Haute</option>
-              <option value="Moyenne" selected>Moyenne</option>
-              <option value="Basse">Basse</option>
-            </select>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Pôle / Spécialité</label>
+              <input type="text" id="editPole" placeholder="Support IT / Systèmes & Réseaux / Tertiaire">
+            </div>
+            <div class="field-group">
+              <label>Ville & Accès RER/Métro</label>
+              <input type="text" id="editVille" placeholder="Paris / Gentilly (RER B)">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Email de contact</label>
+              <input type="email" id="editEmail" placeholder="recrutement@..." autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label>Téléphone</label>
+              <input type="tel" id="editTel" placeholder="01 XX XX XX XX">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field-group">
+              <label>Portail Web (URL)</label>
+              <input type="url" id="editPortail" placeholder="https://...">
+            </div>
+            <div class="field-group">
+              <label>Statut</label>
+              <select id="editStatut">
+                <option>À contacter</option>
+                <option>Envoyé</option>
+                <option>Relancé</option>
+                <option>Répondu</option>
+                <option>Entretien</option>
+                <option>Inscrit</option>
+                <option>Refus / Clos</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Date d'entretien</label>
+              <input type="date" id="editDateEntretien">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Notes personnelles</label>
+            <textarea id="editNotes" rows="2"></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label>🧠 Résumé IA (éditable)</label>
+              <textarea id="editResumeIa" rows="2" placeholder="Rempli automatiquement par Gemini lors de l'analyse des réponses"></textarea>
+            </div>
+            <div class="field-group">
+              <label>👉 Prochaine action conseillée</label>
+              <textarea id="editActionIa" rows="2"></textarea>
+            </div>
           </div>
         </div>
-
-        <div class="form-row">
-          <div>
-            <label class="field-label">Pôle / Poste visé</label>
-            <input type="text" id="editPole" class="input" placeholder="Ex: Support IT / Systèmes & Réseaux">
-          </div>
-          <div>
-            <label class="field-label">Ville / Accès (RER B)</label>
-            <input type="text" id="editVille" class="input" placeholder="Ex: Paris 9e / La Défense">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label class="field-label">Email direct</label>
-            <input type="email" id="editEmail" class="input" placeholder="contact@...">
-          </div>
-          <div>
-            <label class="field-label">Téléphone</label>
-            <input type="text" id="editTel" class="input" placeholder="01 ...">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label class="field-label">Portail / LinkedIn URL</label>
-            <input type="url" id="editPortail" class="input" placeholder="https://...">
-          </div>
-          <div>
-            <label class="field-label">Statut</label>
-            <select id="editStatut" class="input">
-              <option value="À contacter">À contacter</option>
-              <option value="Envoyé">Envoyé</option>
-              <option value="Relancé">Relancé</option>
-              <option value="Répondu">Répondu</option>
-              <option value="Entretien">Entretien</option>
-              <option value="Inscrit">Inscrit</option>
-              <option value="Refus / Clos">Refus / Clos</option>
-            </select>
-          </div>
-        </div>
-
-        <label class="field-label">Notes</label>
-        <textarea id="editNotes" class="textarea" rows="3" placeholder="Infos utiles, nom du recruteur, date d'entretien..."></textarea>
-
-        <div class="modal-foot" style="padding: 14px 0 0; border: 0;">
-          <button type="button" class="btn-secondary" data-close="editModal">Annuler</button>
-          <button type="submit" class="btn-primary" id="btnSaveTarget">Enregistrer</button>
+        <div class="modal-foot">
+          <button class="btn-secondary" type="button" data-close="editModal">Annuler</button>
+          <button class="btn-primary" type="submit" id="btnSaveTarget">Enregistrer</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===== MODAL MODÈLES & CONFIG ===== -->
-  <div class="modal-backdrop hidden" id="templatesModal">
-    <div class="modal modal-lg">
-      <div class="modal-head">
-        <h2>Modèles d'emails & CV Drive</h2>
-        <button class="close-btn" data-close="templatesModal">✕</button>
-      </div>
-      <div class="modal-body">
-        <p class="hint">Variables disponibles : <code>{{Entreprise}}</code> et <code>{{Pole}}</code>.</p>
-        <div class="form-row">
-          <div>
-            <label class="field-label">ID Drive CV Intérim</label>
-            <input type="text" id="cfgCvInterim" class="input">
-          </div>
-          <div>
-            <label class="field-label">ID Drive CV Alternance</label>
-            <input type="text" id="cfgCvAlternance" class="input">
-          </div>
-        </div>
-        <div class="form-row">
-          <div>
-            <label class="field-label">Quota max / jour</label>
-            <input type="number" id="cfgQuota" class="input" min="1" max="50">
-          </div>
-          <div>
-            <label class="field-label">Délai relance (jours)</label>
-            <input type="number" id="cfgDelai" class="input" min="1" max="30">
-          </div>
-        </div>
-
-        <h3 class="section-sep">⚡ Modèles Intérim IT & Tertiaire</h3>
-        <label class="field-label">Objet initial</label>
-        <input type="text" id="cfgObjInt" class="input">
-        <label class="field-label">Corps initial</label>
-        <textarea id="cfgBodyInt" class="textarea" rows="6"></textarea>
-        <label class="field-label">Objet relance</label>
-        <input type="text" id="cfgObjIntRel" class="input">
-        <label class="field-label">Corps relance</label>
-        <textarea id="cfgBodyIntRel" class="textarea" rows="4"></textarea>
-
-        <h3 class="section-sep">🎯 Modèles Alternance Sept. 2027</h3>
-        <label class="field-label">Objet initial</label>
-        <input type="text" id="cfgObjAlt" class="input">
-        <label class="field-label">Corps initial</label>
-        <textarea id="cfgBodyAlt" class="textarea" rows="6"></textarea>
-        <label class="field-label">Objet relance</label>
-        <input type="text" id="cfgObjAltRel" class="input">
-        <label class="field-label">Corps relance</label>
-        <textarea id="cfgBodyAltRel" class="textarea" rows="4"></textarea>
-
-        <h3 class="section-sep">🧪 Modèles Stage PMSMP (Immersion)</h3>
-        <label class="field-label">Objet initial</label>
-        <input type="text" id="cfgObjPms" class="input">
-        <label class="field-label">Corps initial</label>
-        <textarea id="cfgBodyPms" class="textarea" rows="6"></textarea>
-        <label class="field-label">Objet relance</label>
-        <input type="text" id="cfgObjPmsRel" class="input">
-        <label class="field-label">Corps relance</label>
-        <textarea id="cfgBodyPmsRel" class="textarea" rows="4"></textarea>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-secondary" data-close="templatesModal">Fermer</button>
-        <button class="btn-primary" id="btnSaveConfig">💾 Enregistrer dans la BDD</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== MODAL ARCHIVE ÉCOLES (TERMINÉ) ===== -->
+  <!-- ========== MODAL : ARCHIVE ÉCOLES (IGENSIA ADMIS) ========== -->
   <div class="modal-backdrop hidden" id="schoolsModal">
     <div class="modal modal-lg">
       <div class="modal-head">
         <div>
-          <h2>🎓 Recherche d'Écoles RNCP 4 — Terminée</h2>
-          <p class="modal-sub">Archive en lecture seule (admis à IGENSIA Tech Paris — Septembre 2027)</p>
+          <h2>🎓 Recherche d'Écoles 2027 — Terminée</h2>
+          <div class="modal-sub">Admis à IGENSIA Tech Paris (Gare du Nord) — Rentrée Septembre 2027</div>
         </div>
         <button class="close-btn" data-close="schoolsModal">✕</button>
       </div>
-      <div class="modal-body" id="schoolsList">
-        <div class="empty-state">Aucune école archivée chargée.</div>
+      <div class="modal-body">
+        <div id="schoolsList" class="schools-list"></div>
       </div>
       <div class="modal-foot">
-        <button class="btn-secondary" data-close="schoolsModal">Fermer</button>
+        <button class="btn-primary" type="button" data-close="schoolsModal">Fermer</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== MODAL CONFIGURATION API ===== -->
+  <!-- ========== MODAL : CONFIGURATION API & GEMINI IA ========== -->
   <div class="modal-backdrop hidden" id="settingsModal">
     <div class="modal">
       <div class="modal-head">
-        <h2>Connexion Backend Apps Script</h2>
+        <div>
+          <h2>⚙️ Connexion Backend & IA Gemini</h2>
+          <div class="modal-sub">Tes clés ne sont jamais stockées sur GitHub</div>
+        </div>
         <button class="close-btn" data-close="settingsModal">✕</button>
       </div>
       <div class="modal-body">
-        <p class="hint">Ces paramètres restent stockés <b>uniquement sur ton appareil</b> (<code>localStorage</code>), jamais sur GitHub.</p>
-        <label class="field-label">URL Web App Google Apps Script</label>
-        <input type="url" id="cfgApiUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-        <label class="field-label">Code secret (API_TOKEN)</label>
-        <input type="password" id="cfgApiToken" class="input" placeholder="Ton code secret..." autocomplete="new-password">
+        <div class="field-group">
+          <label>URL de l'Application Web Apps Script</label>
+          <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label>Code secret (API_TOKEN)</label>
+          <input type="password" id="cfgApiToken" placeholder="PROSP-••••••" autocomplete="new-password">
+          <span class="hint">Stocké uniquement dans ton navigateur (localStorage).</span>
+        </div>
+        <div class="settings-action-row">
+          <button class="btn-primary" id="btnSaveApi" type="button">💾 Connecter le backend</button>
+        </div>
+
+        <hr class="divider">
+
+        <div class="ai-config-box">
+          <div class="ai-config-head">
+            <strong>🧠 Moteur Gemini IA (Gratuit)</strong>
+            <span class="badge" id="settingsAiStatus">Vérification…</span>
+          </div>
+          <p class="hint">Permet de résumer tes réponses Gmail, filtrer les accusés automatiques, personnaliser tes mails et préparer tes entretiens. Stockée côté serveur dans Apps Script uniquement.</p>
+          <div class="field-group">
+            <label>Clé API Google AI Studio (Gemini)</label>
+            <input type="password" id="cfgGeminiKey" placeholder="AIzaSy…" autocomplete="new-password">
+          </div>
+          <div class="settings-action-row">
+            <button class="btn-ai" id="btnSaveGeminiKey" type="button">✨ Activer & Tester Gemini IA</button>
+            <button class="btn-ghost btn-sm" id="btnClearGeminiKey" type="button">Retirer la clé</button>
+          </div>
+        </div>
       </div>
       <div class="modal-foot">
-        <button class="btn-secondary" data-close="settingsModal">Fermer</button>
-        <button class="btn-primary" id="btnSaveApi">Connecter</button>
+        <button class="btn-secondary" data-close="settingsModal" type="button">Fermer</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
-
+  <div class="toast hidden" id="toast"></div>
   <script src="./app.js"></script>
 </body>
 </html>

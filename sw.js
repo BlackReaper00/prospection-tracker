@@ -1,4 +1,4 @@
-const CACHE = 'prospection-2027-v6';
+const CACHE = 'prospection-2027-v7';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './logo.png'];
 
 self.addEventListener('install', (e) => {
